@@ -91,7 +91,7 @@ fun controllerTabs(data: LibraryData): List<LibraryFilter> =
     listOf(LibraryFilter.Recent, LibraryFilter.Favorites, LibraryFilter.All) + data.collections.map { LibraryFilter.Collection(it.name) }
 
 @Composable
-private fun tabTitle(f: LibraryFilter): String = when (f) {
+internal fun tabTitle(f: LibraryFilter): String = when (f) {
     LibraryFilter.Recent -> stringResource(R.string.xd_lib_recent)
     LibraryFilter.Favorites -> stringResource(R.string.lib_favorites)
     LibraryFilter.All -> stringResource(R.string.xd_lib_all)
@@ -349,7 +349,7 @@ private fun GameInfo(
 }
 
 @Composable
-private fun SearchSheet(data: LibraryData, artOf: (Game) -> CoverArt, onDismiss: () -> Unit, onPick: (Game) -> Unit) {
+internal fun SearchSheet(data: LibraryData, artOf: (Game) -> CoverArt, onDismiss: () -> Unit, onPick: (Game) -> Unit) {
     var query by remember { mutableStateOf("") }
     val shown = remember(data, query) { data.shown(LibraryFilter.All, query) }
     XdSheet(onDismiss = onDismiss, title = stringResource(R.string.xd_lib_search_title), wide = true) {

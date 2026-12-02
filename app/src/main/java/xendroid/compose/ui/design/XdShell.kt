@@ -332,6 +332,7 @@ fun XdSectionedScreen(
     }
     val c = Xd.colors
     BoxWithConstraints(modifier.fillMaxSize().background(c.bg)) {
+        AeroWater(Modifier.matchParentSize())
         val portrait = maxHeight > maxWidth
         if (portrait) {
             Column(Modifier.fillMaxSize()) {
@@ -456,6 +457,7 @@ fun XdSingleScreen(
         return
     }
     BoxWithConstraints(modifier.fillMaxSize().background(c.bg)) {
+        AeroWater(Modifier.matchParentSize())
         val portrait = maxHeight > maxWidth
         val body: @Composable (Modifier) -> Unit = { m ->
             Column(m.windowInsetsPadding(WindowInsets.safeDrawing.part(top = true, end = !portrait))) {
@@ -476,16 +478,10 @@ fun XdSingleScreen(
 
 // ---------------------------------------------------------------- C: controller frame
 
-/** The deep cover colour, the blurred art and the top/bottom shades behind controller screens. */
+/** The Aero water behind controller screens (the cover's colour and art no longer tint it). */
 @Composable
-fun CBackground(art: Any?, modifier: Modifier = Modifier) {
-    val c = Xd.colors
-    Box(modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF070908), Color(0xFF020303))))) {
-        Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(c.dyn.copy(alpha = 0.62f), Color.Transparent), radius = 1400f)))
-        if (art != null) AsyncImage(art, null, Modifier.fillMaxSize().blur(48.dp), contentScale = ContentScale.Crop, alpha = 0.45f)
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
-            0f to Color.Black.copy(alpha = 0.42f), 0.26f to Color.Transparent, 0.58f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.78f))))
-    }
+fun CBackground(@Suppress("UNUSED_PARAMETER") art: Any?, modifier: Modifier = Modifier) {
+    AeroWater(modifier)
 }
 
 /** Default hints of a controller screen. */
@@ -512,7 +508,7 @@ fun CHints(hints: List<XdHint>, modifier: Modifier = Modifier, trailing: String?
     Row(
         modifier.fillMaxWidth().height(42.dp)
             // [scrim] false: inside a panel, which has its own background and padding.
-            .then(if (scrim) Modifier.background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.65f)))) else Modifier)
+            .then(if (scrim) Modifier.background(Brush.verticalGradient(listOf(Color.Transparent, Aero.bar.copy(alpha = 0.78f)))) else Modifier)
             .horizontalScroll(rememberScrollState()).padding(horizontal = if (scrim) 20.dp else 0.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {

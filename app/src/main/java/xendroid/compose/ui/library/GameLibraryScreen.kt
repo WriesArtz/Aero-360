@@ -124,6 +124,7 @@ fun GameLibraryScreen(
     var tabKey by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
     var density by remember { mutableStateOf(CoverDensityStore.read(context)) }
+    var aero by remember { mutableStateOf(AeroDashboardStore.read(context)) }
     var pinned by remember { mutableStateOf(PinnedSettings.read(context)) }
     var menuOpen by remember { mutableStateOf(false) }
     LaunchedEffect(areaReset) { if (areaReset) { filterKey = null; query = ""; onAreaHandled() } }
@@ -327,16 +328,24 @@ fun GameLibraryScreen(
                 d.patchesTotal?.let { total -> context.getString(R.string.xd_of, d.patchesEnabled ?: 0, total) }
             }
         }
-        if (Xd.controller) {
+        if (Xd.controller || aero) {
             val tab = LibraryFilter.parse(tabKey ?: if (activity.isEmpty()) "all" else "recent")
             val shown = data.shown(tab, "")
             val focused = shown.firstOrNull { it.stableId == selectedId } ?: shown.firstOrNull()
             LaunchedEffect(focused?.identityKey) { focused?.let { viewModel.loadDetails(it) } }
-            LibraryController(
-                data, tab, { tabKey = it.key }, focused?.stableId, { selectedId = it }, art, lastFps, patchesOf,
-                onPlay = actions::play, onOpen = { onOpenGame(it, null) }, onFavorite = actions::toggleFavorite,
-                gamertag = activeProfile, preparing = actions.preparing, onMenu = { menuOpen = true },
-            )
+            if (aero) {
+                LibraryAeroDashboard(
+                    data, tab, { tabKey = it.key }, focused?.stableId, { selectedId = it }, art, lastFps, patchesOf,
+                    onPlay = actions::play, onOpen = { onOpenGame(it, null) }, onFavorite = actions::toggleFavorite,
+                    gamertag = activeProfile, preparing = actions.preparing, onMenu = { menuOpen = true },
+                )
+            } else {
+                LibraryController(
+                    data, tab, { tabKey = it.key }, focused?.stableId, { selectedId = it }, art, lastFps, patchesOf,
+                    onPlay = actions::play, onOpen = { onOpenGame(it, null) }, onFavorite = actions::toggleFavorite,
+                    gamertag = activeProfile, preparing = actions.preparing, onMenu = { menuOpen = true },
+                )
+            }
         } else {
             val defaultFilter = if (collectionsArea) collections.firstOrNull()?.let { LibraryFilter.Collection(it.name) } ?: LibraryFilter.All else LibraryFilter.All
             val filter = filterKey?.let(LibraryFilter::parse) ?: defaultFilter
@@ -375,6 +384,8 @@ fun GameLibraryScreen(
         onSetup = { menuOpen = false; assistantOpen = true },
         onUserData = { menuOpen = false; openUserData(context) },
         onUpdates = { menuOpen = false; onOpenUpdates() },
+        aero = aero,
+        onToggleAero = { aero = !aero; AeroDashboardStore.write(context, aero); menuOpen = false },
     )
     GameActionDialogs(actions)
 }
@@ -400,6 +411,8 @@ private fun LibraryMenu(
     onSetup: () -> Unit,
     onUserData: () -> Unit,
     onUpdates: () -> Unit,
+    aero: Boolean,
+    onToggleAero: () -> Unit,
 ) {
     XdSheet(onDismiss = onDismiss, title = stringResource(R.string.lib_title)) {
         Column {
@@ -412,6 +425,7 @@ private fun LibraryMenu(
             XdMenuItem(stringResource(R.string.lib_menu_setup), onSetup, icon = XdIcons.wand)
             XdMenuItem(stringResource(R.string.lib_menu_user_data), onUserData, icon = XdIcons.folder)
             XdMenuItem(stringResource(R.string.lib_menu_updates), onUpdates, icon = XdIcons.download)
+            XdMenuItem(stringResource(if (aero) R.string.lib_menu_classic_view else R.string.lib_menu_aero_view), onToggleAero, icon = XdIcons.wand)
         }
     }
 }

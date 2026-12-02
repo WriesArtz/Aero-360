@@ -70,18 +70,18 @@ data class XdColors(
 
     companion object {
         val Touch = XdColors(
-            bg = Color(0xFF0F1214), s1 = Color(0xFF15191C), s2 = Color(0xFF1B2024), s3 = Color(0xFF252B30),
-            s4 = Color(0xFF30373D), sheet = Color(0xFF171C1F),
-            line = Color(0x14CDDCE8), line2 = Color(0x29CDDCE8),
-            fg = Color(0xFFEDF1F3), fg2 = Color(0xFFB2BDC4), fg3 = Color(0xFF7E8A92),
-            acc = Color(0xFF74D863), onAcc = Color(0xFF062A08), dyn = Color(0xFF1D4F3A), controller = false,
+            bg = Color(0xFF0A4F99), s1 = Color(0xFF0F63AD), s2 = Color(0xFF1471BC), s3 = Color(0xFF1D84CC),
+            s4 = Color(0xFF2A96DA), sheet = Color(0xFF0C5AA3),
+            line = Color(0x33FFFFFF), line2 = Color(0x59FFFFFF),
+            fg = Color(0xFFFFFFFF), fg2 = Color(0xFFD9F1FF), fg3 = Color(0xFFA6D4F0),
+            acc = Color(0xFF3DE0F0), onAcc = Color(0xFF04304F), dyn = Color(0xFF0E6FC0), controller = false,
         )
         val Controller = XdColors(
-            bg = Color(0xFF050706), s1 = Color(0x11FFFFFF), s2 = Color(0x1AFFFFFF), s3 = Color(0x26FFFFFF),
-            s4 = Color(0x38FFFFFF), sheet = Color(0xFF121715),
-            line = Color(0x1AFFFFFF), line2 = Color(0x33FFFFFF),
-            fg = Color(0xFFF5F8F6), fg2 = Color(0xC7F5F8F6), fg3 = Color(0x8FF5F8F6),
-            acc = Color(0xFF9BE37F), onAcc = Color(0xFF0A1A08), dyn = Color(0xFF1D4F3A), controller = true,
+            bg = Color(0xFF094A95), s1 = Color(0x24FFFFFF), s2 = Color(0x33FFFFFF), s3 = Color(0x47FFFFFF),
+            s4 = Color(0x5CFFFFFF), sheet = Color(0xFF0C5AA3),
+            line = Color(0x33FFFFFF), line2 = Color(0x59FFFFFF),
+            fg = Color(0xFFFFFFFF), fg2 = Color(0xE6FFFFFF), fg3 = Color(0xA6FFFFFF),
+            acc = Color(0xFF3DE0F0), onAcc = Color(0xFF04304F), dyn = Color(0xFF0E6FC0), controller = true,
         )
 
         fun of(mode: InputMode) = if (mode == InputMode.CONTROLLER) Controller else Touch

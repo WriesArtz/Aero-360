@@ -153,6 +153,8 @@
     <string name="lib_menu_user_data">Abrir dados do usuário</string>
     <string name="lib_menu_about">Sobre</string>
     <string name="lib_menu_updates">Procurar atualizações</string>
+    <string name="lib_menu_classic_view">Biblioteca clássica</string>
+    <string name="lib_menu_aero_view">Painel Aero</string>
     <string name="lib_set_folder">Escolher pasta de jogos</string>
     <string name="lib_grant_access">Permitir acesso a todos os arquivos</string>
     <string name="lib_no_folder">Nenhuma pasta de jogos escolhida</string>
