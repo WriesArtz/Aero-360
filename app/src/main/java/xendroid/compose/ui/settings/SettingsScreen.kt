@@ -175,6 +175,7 @@ fun SettingsScreen(vm: SettingsViewModel, onBack: () -> Unit, links: SettingsLin
                 MenuButtonsOption()
                 SessionAdviceOption()
                 UiScaleOptions()
+                AeroMediaOptions()
             }
         })
         add(XdSection(Ids.LANGUAGE, stringResource(R.string.xd_set_language), XdIcons.globe) {

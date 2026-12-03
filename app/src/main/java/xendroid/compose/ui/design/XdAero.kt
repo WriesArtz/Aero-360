@@ -7,6 +7,8 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -17,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.sin
@@ -58,6 +61,27 @@ private fun aeroBubbles(): List<AeroBubble> {
  */
 @Composable
 fun AeroWater(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    remember { AeroMedia.load(context) }
+    val video = AeroMedia.backgroundPath
+    if (video != null) {
+        // The person's own video, looped and muted, with a soft veil so the text on top stays readable.
+        Box(modifier.fillMaxSize()) {
+            AeroVideo(video, Modifier.fillMaxSize(), muted = true, loop = true, onError = { AeroMedia.markBroken(AeroSlot.BACKGROUND) })
+            Box(
+                Modifier.fillMaxSize().background(
+                    Brush.verticalGradient(0f to Aero.abyss.copy(alpha = 0.10f), 0.7f to Color.Transparent, 1f to Aero.abyss.copy(alpha = 0.35f)),
+                ),
+            )
+        }
+        return
+    }
+    AeroWaterCanvas(modifier)
+}
+
+/** The drawn water alone (no video), so the intro does not start a second player over the background's. */
+@Composable
+fun AeroWaterCanvas(modifier: Modifier = Modifier) {
     val transition = rememberInfiniteTransition(label = "aero-water")
     val progress = transition.animateFloat(
         initialValue = 0f, targetValue = 1f,

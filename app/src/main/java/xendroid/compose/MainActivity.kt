@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import xendroid.compose.ui.design.AeroIntro
+import xendroid.compose.ui.design.AeroIntroGate
 import xendroid.compose.ui.design.InputModePref
 import xendroid.compose.ui.design.InputModeStore
 import xendroid.compose.ui.design.LocalInputMode
@@ -25,6 +27,7 @@ import xendroid.compose.ui.design.rememberControllerConnected
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
@@ -241,9 +244,11 @@ class MainActivity : ComponentActivity() {
             CompositionLocalProvider(LocalInputMode provides mode, LocalXdToast provides toast) {
             xendroidTheme(scale = uiScale, mode = mode) {
 
+                var showIntro by remember { mutableStateOf(frontendGame == null && AeroIntroGate.take(this@MainActivity)) }
                 Box(Modifier.fillMaxSize()) {
                     AppNavHost(container)
                     XdToastHost(toast, Modifier.align(Alignment.BottomCenter))
+                    if (showIntro) AeroIntro { showIntro = false }
                 }
 
                 LaunchedEffect(Unit) {

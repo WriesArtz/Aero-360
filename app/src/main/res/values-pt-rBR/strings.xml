@@ -1365,4 +1365,18 @@
     <string name="pt_filter_enabled">Ativados</string>
     <string name="pt_filter_widescreen">Widescreen</string>
     <string name="pc_bt_allow">Permitir dispositivos Bluetooth</string>
+    <string name="aero_bg_video">Vídeo de fundo</string>
+    <string name="aero_bg_video_on">Seu vídeo toca atrás de todas as telas.</string>
+    <string name="aero_bg_video_off">Usando a água Aero animada. Escolha um vídeo para substituí-la.</string>
+    <string name="aero_intro_enabled">Introdução</string>
+    <string name="aero_intro_enabled_note">Toca ao abrir o app. Toque, aperte um botão ou volte para pular.</string>
+    <string name="aero_intro_video">Vídeo da introdução</string>
+    <string name="aero_intro_video_on">Seu vídeo toca como introdução, com o som dele.</string>
+    <string name="aero_intro_video_off">Usando a introdução Aero integrada. Escolha um vídeo para substituí-la.</string>
+    <string name="aero_video_choose">Escolher vídeo</string>
+    <string name="aero_video_change">Trocar</string>
+    <string name="aero_video_remove">Remover vídeo</string>
+    <string name="aero_video_saved">Vídeo salvo</string>
+    <string name="aero_video_failed">Não foi possível ler esse vídeo. Tente outro.</string>
+    <string name="aero_intro_skip">Toque para pular</string>
 </resources>

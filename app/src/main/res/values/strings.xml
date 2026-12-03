@@ -1326,4 +1326,18 @@
     <string name="pt_filter_enabled">Enabled</string>
     <string name="pt_filter_widescreen">Widescreen</string>
     <string name="pc_bt_allow">Allow Bluetooth devices</string>
+    <string name="aero_bg_video">Video background</string>
+    <string name="aero_bg_video_on">Your video plays behind every screen.</string>
+    <string name="aero_bg_video_off">Using the animated Aero water. Pick a video to replace it.</string>
+    <string name="aero_intro_enabled">Intro</string>
+    <string name="aero_intro_enabled_note">Plays when the app opens. Tap, press a button or go back to skip it.</string>
+    <string name="aero_intro_video">Intro video</string>
+    <string name="aero_intro_video_on">Your video plays as the intro, with its sound.</string>
+    <string name="aero_intro_video_off">Using the built-in Aero intro. Pick a video to replace it.</string>
+    <string name="aero_video_choose">Choose video</string>
+    <string name="aero_video_change">Change</string>
+    <string name="aero_video_remove">Remove video</string>
+    <string name="aero_video_saved">Video saved</string>
+    <string name="aero_video_failed">Couldn\'t read that video. Try another one.</string>
+    <string name="aero_intro_skip">Tap to skip</string>
 </resources>
