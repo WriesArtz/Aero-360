@@ -64,6 +64,8 @@ import xendroid.compose.R
 import xendroid.compose.data.Game
 import xendroid.compose.gamepad.NavRepeat
 import xendroid.compose.ui.design.Aero
+import xendroid.compose.ui.design.aeroGlass
+import xendroid.compose.ui.design.aeroGlassRegion
 import xendroid.compose.ui.design.CFrame
 import xendroid.compose.ui.design.LocalSwapConfirm
 import xendroid.compose.ui.design.LocalXdNavigator
@@ -337,14 +339,20 @@ private fun AeroGameTile(
     onClick: () -> Unit,
 ) {
     val shape = RoundedCornerShape(5.dp)
-    val border = if (focused) BorderStroke(3.dp, Color.White) else BorderStroke(1.dp, Color.White.copy(alpha = 0.45f))
+    val region = remember { Any() }
     Box(
-        modifier.clip(shape).background(Aero.tileTint.copy(alpha = 0.5f)).border(border, shape)
+        modifier.aeroGlassRegion(region, 5.dp).clip(shape).aeroGlass(5.dp, focused)
             .then(if (game != null) Modifier.clickable(onClick = onClick) else Modifier),
     ) {
         if (game != null && art != null) {
             if (!art.smart) {
-                AsyncImage(art.model, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                // A custom cover is usually portrait: shown whole over a soft copy of itself, above the name bar.
+                AsyncImage(art.model, null, Modifier.fillMaxSize().blur(18.dp), contentScale = ContentScale.Crop, alpha = 0.9f)
+                AsyncImage(
+                    art.model, null,
+                    Modifier.fillMaxSize().padding(top = 6.dp, start = 6.dp, end = 6.dp, bottom = if (big) 38.dp else 28.dp),
+                    contentScale = ContentScale.Fit,
+                )
             } else {
                 BoxWithConstraints(Modifier.fillMaxSize()) {
                     AsyncImage(art.model, null, Modifier.fillMaxSize().blur(18.dp), contentScale = ContentScale.Crop, alpha = 0.9f)
@@ -357,14 +365,6 @@ private fun AeroGameTile(
                 }
             }
         }
-        Box(
-            Modifier.fillMaxSize().background(
-                Brush.verticalGradient(
-                    0f to Color.White.copy(alpha = 0.20f), 0.5f to Color.White.copy(alpha = 0.04f),
-                    0.5f to Color.Transparent, 1f to Color.Transparent,
-                ),
-            ),
-        )
         if (game != null) {
             if (favorite) Icon(XdIcons.starFilled, null, Modifier.align(Alignment.TopEnd).padding(6.dp).size(if (big) 22.dp else 16.dp), tint = Color(0xFFFFD54A))
             Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().background(Aero.bar.copy(alpha = 0.72f)).padding(horizontal = 10.dp, vertical = if (big) 8.dp else 5.dp)) {
@@ -381,20 +381,11 @@ private fun AeroGameTile(
 @Composable
 private fun AeroQuickTile(modifier: Modifier, icon: ImageVector, label: String, onClick: () -> Unit) {
     val shape = RoundedCornerShape(5.dp)
+    val region = remember { Any() }
     Box(
-        modifier.clip(shape)
-            .background(Brush.verticalGradient(listOf(Aero.aqua.copy(alpha = 0.42f), Aero.tileTint.copy(alpha = 0.55f))))
-            .border(BorderStroke(1.dp, Color.White.copy(alpha = 0.45f)), shape)
+        modifier.aeroGlassRegion(region, 5.dp).clip(shape).aeroGlass(5.dp, false)
             .clickable(role = Role.Button, onClick = onClick),
     ) {
-        Box(
-            Modifier.fillMaxSize().background(
-                Brush.verticalGradient(
-                    0f to Color.White.copy(alpha = 0.20f), 0.5f to Color.White.copy(alpha = 0.04f),
-                    0.5f to Color.Transparent, 1f to Color.Transparent,
-                ),
-            ),
-        )
         Icon(icon, null, Modifier.align(Alignment.Center).size(44.dp), tint = Color.White.copy(alpha = 0.85f))
         Text(
             label, style = XdText.labelSm, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,

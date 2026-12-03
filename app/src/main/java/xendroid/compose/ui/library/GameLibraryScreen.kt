@@ -386,6 +386,7 @@ fun GameLibraryScreen(
         onUpdates = { menuOpen = false; onOpenUpdates() },
         aero = aero,
         onToggleAero = { aero = !aero; AeroDashboardStore.write(context, aero); menuOpen = false },
+        onFindCovers = { menuOpen = false; actions.findAllCovers(loaded?.games.orEmpty()) },
     )
     GameActionDialogs(actions)
 }
@@ -413,6 +414,7 @@ private fun LibraryMenu(
     onUpdates: () -> Unit,
     aero: Boolean,
     onToggleAero: () -> Unit,
+    onFindCovers: () -> Unit,
 ) {
     XdSheet(onDismiss = onDismiss, title = stringResource(R.string.lib_title)) {
         Column {
@@ -425,6 +427,7 @@ private fun LibraryMenu(
             XdMenuItem(stringResource(R.string.lib_menu_setup), onSetup, icon = XdIcons.wand)
             XdMenuItem(stringResource(R.string.lib_menu_user_data), onUserData, icon = XdIcons.folder)
             XdMenuItem(stringResource(R.string.lib_menu_updates), onUpdates, icon = XdIcons.download)
+            XdMenuItem(stringResource(R.string.cover_find_all), onFindCovers, icon = XdIcons.image, subtitle = stringResource(R.string.cover_find_all_note))
             XdMenuItem(stringResource(if (aero) R.string.lib_menu_classic_view else R.string.lib_menu_aero_view), onToggleAero, icon = XdIcons.wand)
         }
     }

@@ -715,6 +715,36 @@ class GameLibraryViewModel(
         }
     }
 
+    /** Looks the cover up on the web by the game's name and keeps it as the title's cover. */
+    suspend fun fetchCoverOnline(game: Game): Result<Unit> = withContext(Dispatchers.IO) {
+        try {
+            val title = requireNotNull(CoverStore.normalize(game.titleId)) { appContext.getString(xendroid.compose.R.string.lib_no_title_id) }
+            val bytes = xendroid.compose.data.CoverOnline.find(appContext, game.name)
+            covers.setCustom(title, decodeCoverBytes(bytes))
+            _coverRevision.update { it + 1 }
+            Result.success(Unit)
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            Log.w("GameLibrary", "Finding the cover online failed", e)
+            Result.failure(e)
+        }
+    }
+
+    /** One try for every title that has no cover of the person's own yet; [onProgress] is (done, total, found). */
+    suspend fun fetchMissingCovers(games: List<Game>, onProgress: (Int, Int, Int) -> Unit): Int {
+        val todo = games
+            .filter { CoverStore.normalize(it.titleId) != null && covers.customFor(it.titleId) == null }
+            .distinctBy { CoverStore.normalize(it.titleId) }
+        var found = 0
+        todo.forEachIndexed { i, game ->
+            onProgress(i, todo.size, found)
+            if (fetchCoverOnline(game).isSuccess) found++
+            kotlinx.coroutines.delay(300)
+        }
+        onProgress(todo.size, todo.size, found)
+        return found
+    }
+
     suspend fun clearCustomCover(game: Game) {
         withContext(Dispatchers.IO) {
             runCatching { covers.clearCustom(game.titleId) }
@@ -727,6 +757,11 @@ class GameLibraryViewModel(
         val bytes = appContext.contentResolver.openInputStream(image)?.use {
             ArchiveFiles.readBounded(it, CoverPolicy.MAX_INPUT_BYTES)
         } ?: error(appContext.getString(xendroid.compose.R.string.pf_image_unreadable))
+        return decodeCoverBytes(bytes)
+    }
+
+    /** The image's bytes (any format the phone decodes), oriented and shrunk, as the PNG a cover is kept as. */
+    private fun decodeCoverBytes(bytes: ByteArray): ByteArray {
         // ImageDecoder applies the EXIF orientation; the size is checked before any pixel is decoded.
         val bitmap = try {
             ImageDecoder.decodeBitmap(ImageDecoder.createSource(java.nio.ByteBuffer.wrap(bytes))) { decoder, info, _ ->

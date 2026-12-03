@@ -176,6 +176,9 @@ fun SettingsScreen(vm: SettingsViewModel, onBack: () -> Unit, links: SettingsLin
                 SessionAdviceOption()
                 UiScaleOptions()
                 AeroMediaOptions()
+                AeroGlassOptions()
+                AeroMusicOptions()
+                AeroCoverOptions()
             }
         })
         add(XdSection(Ids.LANGUAGE, stringResource(R.string.xd_set_language), XdIcons.globe) {

@@ -260,6 +260,7 @@ class GameCards(
                 XdListRow(stringResource(R.string.xd_data_cover), icon = XdIcons.image,
                     subtitle = stringResource(if (custom) R.string.xd_data_cover_custom else R.string.xd_data_cover_own)) {
                     if (custom) XdButton(stringResource(R.string.xd_data_cover_reset), { actions.ownIcon(game) }, size = XdButtonSize.SM, kind = XdButtonKind.GHOST)
+                    XdButton(stringResource(R.string.cover_find_online_short), { actions.findCover(game) }, size = XdButtonSize.SM, kind = XdButtonKind.GHOST, enabled = !actions.findingCovers)
                     XdButton(stringResource(R.string.lib_change_cover), { actions.pickCover(game) }, size = XdButtonSize.SM, kind = XdButtonKind.GHOST)
                 }
             }

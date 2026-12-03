@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import xendroid.compose.ui.design.AeroIntro
 import xendroid.compose.ui.design.AeroIntroGate
+import xendroid.compose.ui.design.AeroMusic
 import xendroid.compose.ui.design.InputModePref
 import xendroid.compose.ui.design.InputModeStore
 import xendroid.compose.ui.design.LocalInputMode
@@ -90,8 +91,16 @@ class MainActivity : ComponentActivity() {
         UiScaleStore.prefs(this).unregisterOnSharedPreferenceChangeListener(uiScaleListener)
         super.onDestroy()
     }
+    private var menuMusicReady = false
+
+    override fun onStop() {
+        AeroMusic.pause()
+        super.onStop()
+    }
+
     override fun onStart() {
         super.onStart()
+        if (menuMusicReady) AeroMusic.resume(this)
         if (backupSyncJob?.isActive != true) backupSyncJob = lifecycleScope.launch {
             BackupSync.publishAutomatic(applicationContext)
         }
@@ -245,6 +254,14 @@ class MainActivity : ComponentActivity() {
             xendroidTheme(scale = uiScale, mode = mode) {
 
                 var showIntro by remember { mutableStateOf(frontendGame == null && AeroIntroGate.take(this@MainActivity)) }
+                LaunchedEffect(showIntro) {
+                    // Menu music starts once the intro is over; it is paused whenever this screen is not visible.
+                    if (!showIntro && frontendGame == null) {
+                        AeroMusic.load(this@MainActivity)
+                        menuMusicReady = true
+                        AeroMusic.resume(this@MainActivity)
+                    }
+                }
                 Box(Modifier.fillMaxSize()) {
                     AppNavHost(container)
                     XdToastHost(toast, Modifier.align(Alignment.BottomCenter))

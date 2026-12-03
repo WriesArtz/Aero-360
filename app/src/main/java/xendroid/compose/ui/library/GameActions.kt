@@ -194,6 +194,43 @@ class GameActions internal constructor(
         }
     }
 
+    /** True while covers are being looked up, so a second search is not started on top of it. */
+    var findingCovers by mutableStateOf(false)
+        private set
+
+    fun findCover(game: Game) {
+        if (findingCovers) return
+        findingCovers = true
+        toast.show(context.getString(R.string.cover_searching, game.name))
+        scope.launch {
+            try {
+                vm.fetchCoverOnline(game)
+                    .onSuccess { toast.show(context.getString(R.string.cover_found)) }
+                    .onFailure { toast.show(context.getString(R.string.cover_not_found, it.message.orEmpty())) }
+            } finally {
+                findingCovers = false
+            }
+        }
+    }
+
+    /** Every game without a cover of the person's own gets one try; says at the end how many were found. */
+    fun findAllCovers(games: List<Game>) {
+        if (findingCovers) return
+        findingCovers = true
+        toast.show(context.getString(R.string.cover_searching_all))
+        scope.launch {
+            try {
+                val found = vm.fetchMissingCovers(games) { _, _, _ -> }
+                toast.show(context.getString(R.string.cover_found_count, found))
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                toast.show(context.getString(R.string.cover_not_found, e.message.orEmpty()))
+            } finally {
+                findingCovers = false
+            }
+        }
+    }
+
     fun ownIcon(game: Game) { scope.launch { vm.clearCustomCover(game) } }
     fun editCollections(game: Game) { collections = game }
     fun rate(game: Game) { rating = game }

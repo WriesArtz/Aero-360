@@ -348,6 +348,8 @@ private fun MoreSheet(game: Game, actions: GameActions, library: GameLibraryView
             if (xendroid.compose.data.CoverStore.normalize(game.titleId) != null) {
                 XdMenuItem(stringResource(R.string.lib_change_cover), { onDismiss(); actions.pickCover(game) }, icon = XdIcons.image,
                     subtitle = stringResource(R.string.lib_change_cover_note))
+                XdMenuItem(stringResource(R.string.cover_find_online), { onDismiss(); actions.findCover(game) }, icon = XdIcons.download,
+                    subtitle = stringResource(R.string.cover_find_online_note))
                 if (custom) XdMenuItem(stringResource(R.string.lib_own_icon), { onDismiss(); actions.ownIcon(game) }, icon = XdIcons.reset)
             }
             XdMenuItem(stringResource(R.string.lib_collections), { onDismiss(); actions.editCollections(game) }, icon = XdIcons.layers)

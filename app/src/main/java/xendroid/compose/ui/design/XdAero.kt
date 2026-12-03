@@ -1,17 +1,15 @@
 package xendroid.compose.ui.design
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -62,7 +60,7 @@ private fun aeroBubbles(): List<AeroBubble> {
 @Composable
 fun AeroWater(modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    remember { AeroMedia.load(context) }
+    remember { AeroMedia.load(context); AeroGlass.load(context) }
     val video = AeroMedia.backgroundPath
     if (video != null) {
         // The person's own video, looped and muted, with a soft veil so the text on top stays readable.
@@ -76,21 +74,25 @@ fun AeroWater(modifier: Modifier = Modifier) {
         }
         return
     }
-    AeroWaterCanvas(modifier)
+    Box(modifier.fillMaxSize()) {
+        AeroWaterCanvas(Modifier.fillMaxSize())
+        AeroGlassBackdrop(Modifier.fillMaxSize())
+    }
 }
 
 /** The drawn water alone (no video), so the intro does not start a second player over the background's. */
 @Composable
 fun AeroWaterCanvas(modifier: Modifier = Modifier) {
-    val transition = rememberInfiniteTransition(label = "aero-water")
-    val progress = transition.animateFloat(
-        initialValue = 0f, targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(120_000, easing = LinearEasing), RepeatMode.Restart),
-        label = "aero-progress",
-    )
+    // The phase comes from the wall clock, not from a private animation, so the sharp water and its
+    // blurred twin behind the glass (two canvases) always show the same frame.
+    var frame by remember { mutableLongStateOf(0L) }
+    LaunchedEffect(Unit) {
+        while (true) withFrameNanos { frame = it }
+    }
     val bubbles = remember { aeroBubbles() }
     Canvas(modifier.fillMaxSize()) {
-        val p = progress.value
+        frame // read so every frame redraws
+        val p = (System.currentTimeMillis() % 120_000L) / 120_000f
         drawSky()
         drawRays(p)
         drawGlassRing()
