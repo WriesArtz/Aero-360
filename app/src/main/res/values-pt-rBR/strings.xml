@@ -1411,4 +1411,10 @@
     <string name="aero_music_clear">Remover todas</string>
     <string name="aero_music_added">%d músicas adicionadas</string>
     <string name="aero_music_failed">Não foi possível adicionar esses arquivos</string>
+    <string name="aero_music_yt">Link do YouTube</string>
+    <string name="aero_music_yt_note">Opcional. Cole o link de um vídeo ou playlist; toca no lugar das suas músicas, escondido atrás das telas</string>
+    <string name="aero_music_yt_hint">https://youtu.be/…</string>
+    <string name="aero_music_yt_ok">Link reconhecido. Toca nos menus</string>
+    <string name="aero_music_yt_bad">Esse não é um link do YouTube</string>
+    <string name="aero_music_yt_error">O YouTube não pode reproduzir este vídeo aqui (código %1$d). Tente outro link</string>
 </resources>

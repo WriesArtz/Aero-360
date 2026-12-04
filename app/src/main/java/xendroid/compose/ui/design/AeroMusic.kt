@@ -13,6 +13,30 @@ import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+/** A YouTube video and/or playlist taken from a link. Both parts are checked to be plain ids, so they are safe to put in the player page. */
+data class YoutubeRef(val video: String?, val list: String?)
+
+/** The ids in a youtube.com / youtu.be / music.youtube.com link (watch, shorts, embed, live, playlist), or null if it is not one. */
+fun parseYoutube(raw: String): YoutubeRef? {
+    val text = raw.trim()
+    if (text.isEmpty()) return null
+    val uri = runCatching { Uri.parse(if (text.startsWith("http://") || text.startsWith("https://")) text else "https://$text") }.getOrNull() ?: return null
+    val host = uri.host?.lowercase()?.removePrefix("www.")?.removePrefix("m.") ?: return null
+    val segments = uri.pathSegments
+    val video: String? = when (host) {
+        "youtu.be" -> segments.firstOrNull()
+        "youtube.com", "music.youtube.com", "youtube-nocookie.com" -> when (segments.firstOrNull()) {
+            "watch" -> uri.getQueryParameter("v")
+            "shorts", "embed", "live", "v" -> segments.getOrNull(1)
+            else -> null
+        }
+        else -> return null
+    }?.takeIf { Regex("^[A-Za-z0-9_-]{11}$").matches(it) }
+    val list = uri.getQueryParameter("list")?.takeIf { Regex("^[A-Za-z0-9_-]{10,64}$").matches(it) }
+    if (video == null && list == null) return null
+    return YoutubeRef(video, list)
+}
+
 /**
  * Background music for the menus: the person's own audio files, copied into the app and played one
  * after another in a loop. It plays only while the app's own screens are visible (the activity pauses
@@ -28,6 +52,18 @@ object AeroMusic {
     var volume by mutableStateOf(0.5f)
         private set
     var trackCount by mutableIntStateOf(0)
+        private set
+
+    /** The YouTube link the person typed (empty for none). While a valid one is set, it plays instead of the songs. */
+    var youtubeLink by mutableStateOf("")
+        private set
+    val youtubeRef: YoutubeRef? get() = parseYoutube(youtubeLink)
+
+    /** The error code YouTube gave for the current link (embedding not allowed, video gone...), or 0. */
+    var youtubeError by mutableIntStateOf(0)
+
+    /** True while the app's own screens are in front: the hidden YouTube player plays only then. */
+    var menusVisible by mutableStateOf(false)
         private set
 
     private var loaded = false
@@ -46,6 +82,7 @@ object AeroMusic {
         val p = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         enabled = p.getBoolean("aero_music_on", false)
         volume = p.getFloat("aero_music_volume", 0.5f).coerceIn(0f, 1f)
+        youtubeLink = p.getString("aero_music_youtube", "").orEmpty()
         trackCount = tracks(context).size
     }
 
@@ -53,6 +90,14 @@ object AeroMusic {
         enabled = on
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putBoolean("aero_music_on", on) }
         if (on) resume(context) else stop()
+    }
+
+    fun setYoutube(context: Context, link: String) {
+        youtubeLink = link.trim()
+        youtubeError = 0
+        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putString("aero_music_youtube", youtubeLink) }
+        if (!enabled) return
+        if (youtubeRef != null) releasePlayer() else resume(context)
     }
 
     fun setVolume(context: Context, value: Float) {
@@ -94,6 +139,8 @@ object AeroMusic {
     fun resume(context: Context) {
         if (!enabled) return
         wanted = true
+        menusVisible = true
+        if (youtubeRef != null) return
         val current = player
         if (current != null) {
             if (!current.isPlaying) runCatching { current.start() }
@@ -106,11 +153,17 @@ object AeroMusic {
     /** Pauses without forgetting the place in the song (the app went to the background). */
     fun pause() {
         wanted = false
+        menusVisible = false
         runCatching { player?.takeIf { it.isPlaying }?.pause() }
     }
 
     private fun stop() {
         wanted = false
+        menusVisible = false
+        releasePlayer()
+    }
+
+    private fun releasePlayer() {
         player?.let { runCatching { it.stop() }; it.release() }
         player = null
     }

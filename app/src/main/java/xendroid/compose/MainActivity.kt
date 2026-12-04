@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import xendroid.compose.ui.design.AeroIntro
 import xendroid.compose.ui.design.AeroIntroGate
 import xendroid.compose.ui.design.AeroMusic
+import xendroid.compose.ui.design.AeroYoutubeMusic
 import xendroid.compose.ui.design.InputModePref
 import xendroid.compose.ui.design.InputModeStore
 import xendroid.compose.ui.design.LocalInputMode
@@ -263,6 +264,8 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 Box(Modifier.fillMaxSize()) {
+                    // First child = bottom layer: the hidden YouTube music player, covered by every screen.
+                    if (frontendGame == null) AeroYoutubeMusic(Modifier.align(Alignment.TopStart))
                     AppNavHost(container)
                     XdToastHost(toast, Modifier.align(Alignment.BottomCenter))
                     if (showIntro) AeroIntro { showIntro = false }

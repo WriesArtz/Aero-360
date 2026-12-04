@@ -161,6 +161,23 @@ fun AeroMusicOptions() {
         XdSheetOption(stringResource(R.string.aero_music_enabled), subtitle = stringResource(R.string.aero_music_enabled_note)) {
             XdSwitch(AeroMusic.enabled, { AeroMusic.setEnabled(context, it) }, contentDescription = stringResource(R.string.aero_music_enabled))
         }
+        var link by remember { mutableStateOf(AeroMusic.youtubeLink) }
+        val hasLink = link.isNotBlank()
+        val valid = AeroMusic.youtubeRef != null
+        XdSheetOption(
+            stringResource(R.string.aero_music_yt),
+            subtitle = when {
+                !hasLink -> stringResource(R.string.aero_music_yt_note)
+                !valid -> stringResource(R.string.aero_music_yt_bad)
+                AeroMusic.youtubeError != 0 -> stringResource(R.string.aero_music_yt_error, AeroMusic.youtubeError)
+                else -> stringResource(R.string.aero_music_yt_ok)
+            },
+        ) {
+            XdTextInput(
+                link, { link = it; AeroMusic.setYoutube(context, it) },
+                Modifier, placeholder = stringResource(R.string.aero_music_yt_hint), mono = true, enabled = true, width = 220.dp,
+            )
+        }
         XdSheetOption(stringResource(R.string.aero_music_volume)) {
             XdSlider(AeroMusic.volume, { AeroMusic.setVolume(context, it) }, 0f..1f, steps = 0, label = stringResource(R.string.aero_music_volume))
         }

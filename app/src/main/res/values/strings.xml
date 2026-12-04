@@ -1372,4 +1372,10 @@
     <string name="aero_music_clear">Remove all songs</string>
     <string name="aero_music_added">%d songs added</string>
     <string name="aero_music_failed">Those files could not be added</string>
+    <string name="aero_music_yt">YouTube link</string>
+    <string name="aero_music_yt_note">Optional. Paste a video or playlist link; it plays instead of your songs, hidden behind the screens</string>
+    <string name="aero_music_yt_hint">https://youtu.be/…</string>
+    <string name="aero_music_yt_ok">Link recognized. It plays in the menus</string>
+    <string name="aero_music_yt_bad">That is not a YouTube link</string>
+    <string name="aero_music_yt_error">YouTube cannot play this video here (code %1$d). Try another link</string>
 </resources>
